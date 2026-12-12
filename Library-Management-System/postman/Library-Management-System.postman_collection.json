@@ -1,0 +1,351 @@
+{
+  "info": {
+    "name": "Library Management System API",
+    "_postman_id": "a1b2c3d4-e5f6-4789-abcd-1234567890ab",
+    "description": "Complete REST API test collection for the Library Catalog, Membership and Lending System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "bookId", "value": "1" },
+    { "key": "copyId", "value": "1" },
+    { "key": "memberId", "value": "1" },
+    { "key": "loanId", "value": "1" },
+    { "key": "reservationId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "01. Create a Book",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('bookId', json.bookId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"978-0137081073\",\n  \"title\": \"The Clean Coder\",\n  \"author\": \"Robert C. Martin\",\n  \"publisher\": \"Prentice Hall\",\n  \"category\": \"Software Engineering\",\n  \"publicationYear\": 2011\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/books", "host": ["{{baseUrl}}"], "path": ["books"] }
+      }
+    },
+    {
+      "name": "02. Retrieve and Search Books",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/books?query=Clean",
+          "host": ["{{baseUrl}}"],
+          "path": ["books"],
+          "query": [{ "key": "query", "value": "Clean" }]
+        }
+      }
+    },
+    {
+      "name": "03. Update a Book",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"978-0137081073\",\n  \"title\": \"The Clean Coder: A Code of Conduct\",\n  \"author\": \"Robert C. Martin\",\n  \"publisher\": \"Prentice Hall\",\n  \"category\": \"Software Engineering\",\n  \"publicationYear\": 2011\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/books/{{bookId}}", "host": ["{{baseUrl}}"], "path": ["books", "{{bookId}}"] }
+      }
+    },
+    {
+      "name": "04. Create Book Copy",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('copyId', json.copyId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": {{bookId}},\n  \"accessionNumber\": \"ACC-9001\",\n  \"shelfLocation\": \"C1-S2\",\n  \"conditionNotes\": \"Brand new\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/book-copies", "host": ["{{baseUrl}}"], "path": ["book-copies"] }
+      }
+    },
+    {
+      "name": "05. Register a Member",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('memberId', json.memberId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Ananya Rao\",\n  \"email\": \"ananya.rao@example.com\",\n  \"phone\": \"+91-9811122233\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/members", "host": ["{{baseUrl}}"], "path": ["members"] }
+      }
+    },
+    {
+      "name": "06. Issue Available Copy",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('loanId', json.loanId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"copyId\": {{copyId}},\n  \"memberId\": {{memberId}}\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/loans/issue", "host": ["{{baseUrl}}"], "path": ["loans", "issue"] }
+      }
+    },
+    {
+      "name": "07. Attempt Double Issue (Verify Rejection)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 409 Conflict', () => pm.response.to.have.status(409));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"copyId\": {{copyId}},\n  \"memberId\": {{memberId}}\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/loans/issue", "host": ["{{baseUrl}}"], "path": ["loans", "issue"] }
+      }
+    },
+    {
+      "name": "08a. Create Reservation (While Copy Issued)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('reservationId', json.reservationId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": {{bookId}},\n  \"memberId\": {{memberId}}\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+      }
+    },
+    {
+      "name": "08b. Cancel Reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/reservations/{{reservationId}}/cancel",
+          "host": ["{{baseUrl}}"],
+          "path": ["reservations", "{{reservationId}}", "cancel"]
+        }
+      }
+    },
+    {
+      "name": "09. Return Loan",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Loan marked RETURNED', () => pm.expect(pm.response.json().loanStatus).to.eql('RETURNED'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": {
+          "raw": "{{baseUrl}}/loans/{{loanId}}/return",
+          "host": ["{{baseUrl}}"],
+          "path": ["loans", "{{loanId}}", "return"]
+        }
+      }
+    },
+    {
+      "name": "10. Verify Copy Availability Restored",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Copy is AVAILABLE', () => pm.expect(pm.response.json().copyStatus).to.eql('AVAILABLE'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/book-copies/{{copyId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["book-copies", "{{copyId}}"]
+        }
+      }
+    },
+    {
+      "name": "11. Retrieve Member Loan History",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/members/{{memberId}}/loans",
+          "host": ["{{baseUrl}}"],
+          "path": ["members", "{{memberId}}", "loans"]
+        }
+      }
+    },
+    {
+      "name": "12. Retrieve Overdue Loans",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/loans/overdue",
+          "host": ["{{baseUrl}}"],
+          "path": ["loans", "overdue"]
+        }
+      }
+    },
+    {
+      "name": "13a. Invalid Book ID (Verify 404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 404 Not Found', () => pm.response.to.have.status(404));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/books/999999", "host": ["{{baseUrl}}"], "path": ["books", "999999"] }
+      }
+    },
+    {
+      "name": "13b. Invalid Request Body (Verify 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"isbn\": \"\",\n  \"title\": \"\"\n}" },
+        "url": { "raw": "{{baseUrl}}/books", "host": ["{{baseUrl}}"], "path": ["books"] }
+      }
+    }
+  ]
+}
